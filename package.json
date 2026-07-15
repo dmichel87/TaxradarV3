@@ -1,0 +1,7 @@
+{
+  "name": "taxradar-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TaxRadar — succession-focused acquisition sourcing for Oro Tax Advisors"
+}

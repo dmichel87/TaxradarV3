@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxRadar — Oro Tax Advisors</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap');
+:root{
+  --black:#0a0a0a;--surface:#111212;--card:#181a1a;--border:#222525;
+  --gold:#C9A84C;--gold-dim:#7a6530;--gold-bg:rgba(201,168,76,0.06);
+  --red:#E74C3C;--yellow:#F1C40F;--blue:#3498DB;--green:#2ECC71;
+  --text:#e8e8e4;--muted:#6b6f6e;
+  --mono:'DM Mono',monospace;--display:'Syne',sans-serif;--body:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--black);color:var(--text);font-family:var(--body);min-height:100vh;}
+
+header{
+  border-bottom:1px solid var(--border);padding:0 26px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(12px);z-index:100;
+}
+.logo{font-family:var(--display);font-size:1rem;font-weight:800;letter-spacing:.06em;color:var(--gold);}
+.logo span{color:var(--text);}
+.logo sub{font-size:.55rem;font-family:var(--mono);color:var(--muted);font-weight:400;margin-left:8px;letter-spacing:.06em;}
+.hdr-badge{font-family:var(--mono);font-size:.58rem;color:var(--muted);letter-spacing:.08em;display:flex;align-items:center;gap:5px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 53px);}
+aside{border-right:1px solid var(--border);padding:20px 16px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;max-height:calc(100vh - 53px);}
+.sb-label{font-family:var(--mono);font-size:.58rem;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:7px;}
+
+.mkt-stack{display:flex;flex-direction:column;gap:4px;}
+.mkt-pill{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:5px;border:1px solid var(--border);cursor:pointer;font-size:.77rem;background:transparent;color:var(--text);width:100%;text-align:left;transition:all .15s;}
+.mkt-pill:hover{border-color:var(--gold-dim);background:var(--gold-bg);}
+.mkt-pill.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold);}
+.mkt-ct{font-family:var(--mono);font-size:.6rem;color:var(--muted);background:var(--surface);padding:1px 6px;border-radius:2px;}
+
+.filter-rows{display:flex;flex-direction:column;}
+.frow{display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--border);}
+.frow:last-child{border-bottom:none;}
+.frow-help{font-size:.62rem;color:var(--muted);opacity:.55;margin-top:-3px;padding-bottom:6px;line-height:1.4;}
+.tog{width:28px;height:15px;background:var(--border);border-radius:8px;cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0;}
+.tog::after{content:'';position:absolute;width:9px;height:9px;background:var(--muted);border-radius:50%;top:3px;left:3px;transition:all .2s;}
+.tog.on{background:rgba(201,168,76,.2);}
+.tog.on::after{background:var(--gold);left:16px;}
+
+.slider-inp{-webkit-appearance:none;appearance:none;width:100%;height:3px;background:var(--border);border-radius:2px;outline:none;margin-top:7px;cursor:pointer;}
+.slider-inp::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:var(--gold);border-radius:50%;cursor:pointer;}
+.slider-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.58rem;color:var(--muted);margin-top:4px;}
+
+.scan-btn{background:var(--gold);color:var(--black);border:none;padding:11px 14px;border-radius:5px;font-family:var(--display);font-size:.78rem;font-weight:800;letter-spacing:.05em;cursor:pointer;width:100%;transition:opacity .15s;}
+.scan-btn:hover{opacity:.88;}
+.scan-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+.prog-box{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:10px;display:none;}
+.prog-box.show{display:block;}
+.prog-title{font-family:var(--mono);font-size:.56rem;color:var(--gold);letter-spacing:.1em;margin-bottom:6px;}
+.prog-steps{display:flex;flex-direction:column;gap:3px;}
+.prog-step{display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--muted);}
+.picon{width:13px;height:13px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.48rem;}
+.picon.done{background:rgba(46,204,113,.2);color:var(--green);}
+.picon.active{background:rgba(201,168,76,.15);color:var(--gold);animation:pi 1s ease-in-out infinite;}
+.picon.idle{background:var(--border);color:var(--muted);}
+@keyframes pi{0%,100%{opacity:1}50%{opacity:.3}}
+.pbar-wrap{height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-top:7px;display:none;}
+.pbar-wrap.show{display:block;}
+.pbar{height:100%;width:0%;background:var(--gold);transition:width .5s ease;}
+
+.export-box{background:rgba(46,204,113,.05);border:1px solid rgba(46,204,113,.15);border-radius:5px;padding:11px;display:none;flex-direction:column;gap:7px;}
+.export-box.show{display:flex;}
+.exp-btn{background:var(--green);color:var(--black);border:none;padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:.62rem;font-weight:500;cursor:pointer;width:100%;}
+.exp-btn:hover{opacity:.9;}
+.exp-help{font-family:var(--mono);font-size:.54rem;color:var(--muted);line-height:1.5;}
+
+main{display:flex;flex-direction:column;}
+.stat-bar{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);}
+.stat{padding:14px 18px;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.stat-n{font-family:var(--display);font-size:1.6rem;font-weight:800;color:var(--gold);line-height:1;}
+.stat-l{font-family:var(--mono);font-size:.56rem;color:var(--muted);margin-top:3px;letter-spacing:.07em;text-transform:uppercase;}
+
+.res-area{padding:16px 20px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.res-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.res-lbl{font-family:var(--mono);font-size:.6rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.live-tag{font-family:var(--mono);font-size:.54rem;background:rgba(46,204,113,.08);color:#5dcc8e;border:1px solid rgba(46,204,113,.2);border-radius:2px;padding:1px 5px;margin-left:5px;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:14px 16px;transition:border-color .15s;cursor:pointer;}
+.card:hover{border-color:#2a2e2e;}
+.card.expanded{border-color:var(--gold-dim);}
+.card.new{animation:sld .35s ease both;}
+@keyframes sld{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.card-top{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;}
+.card-name{font-family:var(--display);font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:2px;}
+.card-meta{font-family:var(--mono);font-size:.61rem;color:var(--muted);margin-bottom:8px;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;}
+.chip{font-family:var(--mono);font-size:.57rem;padding:2px 7px;border-radius:2px;letter-spacing:.04em;}
+.cy{background:rgba(241,196,15,.1);color:#d4b00c;border:1px solid rgba(241,196,15,.2);}
+.cb{background:rgba(52,152,219,.1);color:#6aabe0;border:1px solid rgba(52,152,219,.2);}
+.cg{background:rgba(108,115,114,.12);color:var(--muted);border:1px solid var(--border);}
+.cgr{background:rgba(46,204,113,.1);color:#5dcc8e;border:1px solid rgba(46,204,113,.2);}
+
+.score-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:82px;}
+.ring-wrap{width:52px;height:52px;position:relative;}
+.ring-wrap svg{transform:rotate(-90deg);width:52px;height:52px;}
+.ring-track{fill:none;stroke:var(--border);stroke-width:4;}
+.ring-fill{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .8s ease;}
+.ring-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--display);font-size:.84rem;font-weight:800;}
+.act-btn{font-family:var(--mono);font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;border-radius:3px;padding:4px 8px;cursor:pointer;border:1px solid var(--gold-dim);color:var(--gold);background:transparent;transition:all .15s;white-space:nowrap;}
+.act-btn:hover{background:var(--gold-bg);}
+.stage-sel{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:.57rem;padding:3px 5px;border-radius:3px;cursor:pointer;margin-top:4px;width:100%;}
+.stage-sel:focus{outline:none;border-color:var(--gold-dim);}
+
+.card-detail{display:none;border-top:1px solid var(--border);margin-top:10px;padding-top:12px;}
+.card.expanded .card-detail{display:block;}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:10px;}
+.det-label{font-family:var(--mono);font-size:.56rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.det-items{display:flex;flex-direction:column;gap:3px;}
+.det-item{font-size:.72rem;color:var(--muted);display:flex;align-items:flex-start;gap:5px;line-height:1.4;}
+.det-item::before{content:'→';color:var(--gold-dim);flex-shrink:0;font-size:.66rem;margin-top:1px;}
+.ai-box{background:var(--gold-bg);border:1px solid rgba(201,168,76,.15);border-radius:5px;padding:10px 12px;margin-top:8px;}
+.ai-label{font-family:var(--mono);font-size:.56rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.ai-text{font-size:.73rem;color:#b8b8b2;line-height:1.6;font-style:italic;}
+.src-link{font-family:var(--mono);font-size:.55rem;color:var(--gold-dim);text-decoration:none;margin-top:7px;display:block;}
+.src-link:hover{color:var(--gold);}
+
+.dots{display:inline-flex;gap:3px;align-items:center;}
+.dots span{width:3px;height:3px;background:var(--gold);border-radius:50%;animation:dotb 1.2s ease-in-out infinite;}
+.dots span:nth-child(2){animation-delay:.2s;}.dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dotb{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:55px 20px;text-align:center;gap:11px;}
+.empty-icon{font-size:2rem;opacity:.2;}
+.empty-ttl{font-family:var(--display);font-size:.9rem;font-weight:800;color:var(--muted);}
+.empty-sub{font-size:.73rem;color:var(--muted);max-width:280px;line-height:1.6;opacity:.6;}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:9px;width:560px;max-height:80vh;overflow-y:auto;padding:22px;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.modal-ttl{font-family:var(--display);font-size:.9rem;font-weight:800;color:var(--gold);}
+.modal-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;}
+.modal-body{font-size:.77rem;color:#b8b8b2;line-height:1.75;white-space:pre-wrap;}
+.modal-foot{margin-top:14px;display:flex;gap:7px;justify-content:flex-end;}
+.btn-copy{background:var(--gold);color:var(--black);border:none;padding:8px 14px;border-radius:4px;font-family:var(--mono);font-size:.65rem;cursor:pointer;}
+.btn-cancel{background:transparent;color:var(--muted);border:1px solid var(--border);padding:8px 14px;border-radius:4px;font-family:var(--mono);font-size:.65rem;cursor:pointer;}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-family:var(--mono);font-size:.64rem;display:flex;align-items:center;gap:8px;z-index:300;transform:translateY(70px);opacity:0;transition:all .3s ease;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+.setup-banner{background:rgba(231,76,60,0.08);border:1px solid rgba(231,76,60,0.25);border-radius:6px;padding:11px 14px;margin:14px 20px 0;font-size:.72rem;color:#e8a99f;line-height:1.5;display:none;}
+.setup-banner.show{display:block;}
+.setup-banner code{font-family:var(--mono);font-size:.68rem;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px;color:#f0c0b6;}
+
+@media(max-width:780px){
+  .shell{grid-template-columns:1fr;}
+  aside{border-right:none;border-bottom:1px solid var(--border);max-height:none;}
+  .stat-bar{grid-template-columns:repeat(2,1fr);}
+  .det-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TAX<span>RADAR</span><sub>ORO TAX ADVISORS</sub></div>
+  <div class="hdr-badge"><div class="live-dot"></div>SUCCESSION SOURCING · SC &amp; FL</div>
+</header>
+
+<div class="setup-banner" id="setup-banner"></div>
+
+<div class="shell">
+<aside>
+  <div>
+    <label class="sb-label">Target Markets</label>
+    <div class="mkt-stack">
+      <button class="mkt-pill on" data-mkt="charleston" onclick="toggleMkt(this)">Charleston, SC <span class="mkt-ct" id="ct-chs">–</span></button>
+      <button class="mkt-pill on" data-mkt="jacksonville" onclick="toggleMkt(this)">Jacksonville, FL <span class="mkt-ct" id="ct-jax">–</span></button>
+    </div>
+  </div>
+  <div>
+    <label class="sb-label">Firm Size</label>
+    <div class="filter-rows">
+      <div class="frow"><span>Solo Practitioner</span><button class="tog on" id="f-solo" onclick="togF(this)"></button></div>
+      <div class="frow"><span>Small Firm (2–10)</span><button class="tog on" id="f-small" onclick="togF(this)"></button></div>
+    </div>
+  </div>
+  <div>
+    <label class="sb-label">Succession Signals</label>
+    <div class="filter-rows">
+      <div class="frow"><span>Owner Nearing Retirement</span><button class="tog on" id="f-age" onclick="togF(this)"></button></div>
+      <div class="frow"><span>No Succession Plan</span><button class="tog on" id="f-succ" onclick="togF(this)"></button></div>
+      <div class="frow"><span>Winding Down / Reduced Hours</span><button class="tog on" id="f-winddown" onclick="togF(this)"></button></div>
+      <div class="frow"><span>Long-Tenured (20+ yrs)</span><button class="tog on" id="f-tenure" onclick="togF(this)"></button></div>
+      <div class="frow"><span>Owner Seeking Buyer/Exit</span><button class="tog on" id="f-exit" onclick="togF(this)"></button></div>
+    </div>
+    <div class="frow-help">Signals of owners who may want a clean, planned exit — retirement, no heir, or actively looking to sell.</div>
+  </div>
+  <div>
+    <label class="sb-label">Min. Fit Score</label>
+    <input type="range" class="slider-inp" min="0" max="100" value="35" id="score-slider"
+      oninput="document.getElementById('slval').textContent='≥ '+this.value;minScore=parseInt(this.value);">
+    <div class="slider-row"><span>0</span><span id="slval" style="color:var(--gold)">≥ 35</span><span>100</span></div>
+  </div>
+  <div>
+    <button class="scan-btn" id="scan-btn" onclick="startScan()">⚡ SCAN MARKETS</button>
+    <div class="pbar-wrap" id="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+  </div>
+  <div class="prog-box" id="prog-box">
+    <div class="prog-title">SCAN PROGRESS</div>
+    <div class="prog-steps" id="prog-steps"></div>
+  </div>
+  <div class="export-box" id="export-box">
+    <div class="sb-label" style="margin-bottom:0;color:var(--green);">Export Pipeline</div>
+    <button class="exp-btn" onclick="downloadCSV()">↓ Download CSV for Sheets</button>
+    <div class="exp-help">Opens in Excel or Google Sheets. In Sheets: File → Import → Upload.</div>
+  </div>
+</aside>
+
+<main>
+  <div class="stat-bar">
+    <div class="stat"><div class="stat-n" id="sn-total">–</div><div class="stat-l">Firms Found</div></div>
+    <div class="stat"><div class="stat-n" id="sn-high">–</div><div class="stat-l">Strong Fit ≥80</div></div>
+    <div class="stat"><div class="stat-n" id="sn-sf">–</div><div class="stat-l">Seller Finance Fit</div></div>
+    <div class="stat"><div class="stat-n" id="sn-avg">–</div><div class="stat-l">Avg Fit Score</div></div>
+  </div>
+  <div class="res-area" id="res-area">
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">🎯</div>
+      <div class="empty-ttl">Succession Sourcing</div>
+      <div class="empty-sub">Searches the web for real CPA and tax firms in your markets whose owners may want a planned exit — retirement age, no succession plan, or winding down. Hit Scan to begin.</div>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-ttl">✉ Outreach Letter</div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-copy" onclick="copyLetter()">Copy Letter</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="tdot" id="tdot"></div><span id="tmsg">Done</span></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────
+const API = "/api/claude";               // our serverless proxy
+const MODEL = "claude-sonnet-5";          // swap in package README if you prefer another
+const STAGES = ["Not Contacted","Letter Sent","Call Scheduled","In Conversation","LOI Sent","Under Contract","Closed","Pass"];
+const PHASES = ["Searching Charleston, SC","Searching Jacksonville, FL","Researching succession signals","Scoring fit","Complete"];
+
+// ── STATE ───────────────────────────────────────────────
+let markets = new Set(["charleston","jacksonville"]);
+let filters = {solo:true,small:true,age:true,succ:true,winddown:true,tenure:true,exit:true};
+let minScore = 35;
+let firms = [];
+let stages = {};
+let letterText = "";
+let scanning = false;
+
+// ── SIDEBAR ─────────────────────────────────────────────
+function toggleMkt(b){const m=b.dataset.mkt;if(b.classList.contains("on")&&markets.size===1)return;b.classList.toggle("on");markets[b.classList.contains("on")?"add":"delete"](m);}
+function togF(b){b.classList.toggle("on");filters[b.id.replace("f-","")]=b.classList.contains("on");}
+
+// ── TOAST ───────────────────────────────────────────────
+function toast(msg,color="green"){const c={green:"#2ECC71",gold:"#C9A84C",red:"#E74C3C"};document.getElementById("tdot").style.background=c[color]||color;document.getElementById("tmsg").textContent=msg;const t=document.getElementById("toast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200);}
+
+// ── PROGRESS ────────────────────────────────────────────
+function setProg(active){
+  document.getElementById("prog-box").classList.add("show");
+  document.getElementById("prog-steps").innerHTML = PHASES.map((p,i)=>{
+    const cls=i<active?"done":i===active?"active":"idle";
+    const ico=i<active?"✓":i===active?"◉":"○";
+    return `<div class="prog-step"><div class="picon ${cls}">${ico}</div><span>${p}</span></div>`;
+  }).join("");
+  const pct=active<0?0:Math.round((active/(PHASES.length-1))*100);
+  document.getElementById("pbar").style.width=pct+"%";
+  document.getElementById("pbar-wrap").classList.add("show");
+}
+
+// ── API (via proxy) ─────────────────────────────────────
+async function callClaude(prompt, webSearch=false, maxTokens=4000){
+  const body={model:MODEL,max_tokens:maxTokens,messages:[{role:"user",content:prompt}]};
+  if(webSearch) body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:5}];
+  const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!res.ok){
+    const msg=data && data.error ? (typeof data.error==="string"?data.error:JSON.stringify(data.error)) : ("HTTP "+res.status);
+    throw new Error(msg);
+  }
+  return data;
+}
+function extractText(data){if(!data||!data.content)return"";const t=data.content.filter(b=>b.type==="text").map(b=>b.text);return t[t.length-1]||"";}
+function parseJSON(text,fb=[]){try{const c=text.replace(/```json\n?/g,"").replace(/```\n?/g,"").trim();const s=c.indexOf("["),e=c.lastIndexOf("]");if(s<0||e<0)return fb;return JSON.parse(c.slice(s,e+1));}catch(e){return fb;}}
+
+// ── SCAN ────────────────────────────────────────────────
+async function startScan(){
+  if(scanning)return;
+  scanning=true;
+  const btn=document.getElementById("scan-btn");
+  btn.disabled=true;btn.textContent="SCANNING...";
+  setProg(0);
+  firms=[];render();
+
+  const mkts=[];
+  if(markets.has("charleston"))mkts.push({key:"charleston",label:"Charleston, SC"});
+  if(markets.has("jacksonville"))mkts.push({key:"jacksonville",label:"Jacksonville, FL"});
+
+  try{
+    let found=[];
+    for(let i=0;i<mkts.length;i++){
+      setProg(i);
+      const r=await searchMarket(mkts[i]);
+      found=found.concat(r);
+      document.getElementById(mkts[i].key==="charleston"?"ct-chs":"ct-jax").textContent=r.length;
+    }
+    setProg(2);
+    const scored=await scoreFirms(found);
+    setProg(3);
+    firms=scored.filter(f=>(f.score||0)>=minScore);
+    firms.forEach(f=>{if(!stages[f.name])stages[f.name]="Not Contacted";});
+    updateStats();render();
+    document.getElementById("export-box").classList.add("show");
+    setProg(4);
+  }catch(e){
+    handleError(e);
+  }
+  btn.disabled=false;btn.textContent="⚡ SCAN MARKETS";scanning=false;
+}
+
+function handleError(e){
+  const msg=String(e.message||e);
+  if(msg.includes("ANTHROPIC_API_KEY")){
+    const b=document.getElementById("setup-banner");
+    b.innerHTML="⚠ Your API key isn't set yet. On Netlify: <code>Site configuration → Environment variables</code> → add <code>ANTHROPIC_API_KEY</code> with your key from console.anthropic.com, then <code>Deploys → Trigger deploy</code>. (On Vercel: Settings → Environment Variables → redeploy.)";
+    b.classList.add("show");
+  }else if(msg.includes("401")||msg.includes("authentication")){
+    toast("API key invalid — check it in Vercel settings","red");
+  }else{
+    toast("Error: "+msg.slice(0,60),"red");
+  }
+  console.error(e);
+}
+
+async function searchMarket(mkt){
+  const active=Object.entries(filters).filter(([,v])=>v).map(([k])=>({age:"owner nearing retirement age",succ:"no visible succession plan or junior partners",winddown:"signs of winding down or reduced hours",tenure:"long-tenured 20+ year practice",exit:"owner publicly open to selling or transitioning"})[k]).filter(Boolean).join(", ");
+  const prompt=`Search the web for 6-8 real, currently operating CPA or tax accounting firms in ${mkt.label}. Focus on small firms (solo, or 2-10 staff) doing individual or small-business tax and accounting.
+
+I'm looking for owners who may be interested in a PLANNED, DIGNIFIED EXIT — for example: nearing retirement, long-tenured practices with no visible successor, firms winding down, or owners openly signaling they'd consider selling. Signals of interest: ${active}.
+
+Return ONLY a JSON array:
+[{"name":"firm name","city":"city, state","market":"${mkt.key}","ownerName":null,"yearsInBusiness":null,"employees":1,"size":"solo or small","phone":null,"website":null,"sourceUrl":"url where found","signals":["succession signals observed"]}]
+Only include real firms you can actually find. Do not fabricate. No court records, no personal financial or legal distress — succession and retirement signals only.`;
+  return parseJSON(extractText(await callClaude(prompt,true)));
+}
+
+async function scoreFirms(list){
+  if(!list.length)return[];
+  const rows=list.map((f,i)=>`${i+1}. ${f.name} | ${f.city} | Owner: ${f.ownerName||"?"} | Site: ${f.website||"?"}`).join("\n");
+  const prompt=`Research each CPA/tax firm below for SUCCESSION readiness — is the owner likely open to a planned sale/exit? Search the web for each (owner tenure, age if public, whether there's a successor, retirement signals, whether they've mentioned selling). Do NOT research personal legal, divorce, or financial-distress information — succession and retirement only.
+
+FIRMS:
+${rows}
+
+Return a JSON array, one object per firm:
+[{"name":"same","city":"","market":"","ownerName":null,"ownerAge":null,"yearsInBusiness":null,"employees":1,"size":"solo","phone":null,"website":null,"score":0-100,"sfLikely":true,"signalChips":[{"label":"short text","type":"yellow|blue|gray|green"}],"signals":{"succession":["finding"],"profile":["revenue/size estimate"],"opportunity":["why a planned exit deal fits"]},"pitchAngle":"one sentence on why this owner may welcome a succession conversation","sourceUrl":"url"}]
+Score 80-100: strong retirement/no-successor signals. 60-79: moderate. 35-59: soft. Be honest; do not fabricate.`;
+  return parseJSON(extractText(await callClaude(prompt,true)),list);
+}
+
+function updateStats(){
+  const high=firms.filter(f=>(f.score||0)>=80).length;
+  const sf=firms.filter(f=>f.sfLikely).length;
+  const avg=firms.length?Math.round(firms.reduce((s,f)=>s+(f.score||0),0)/firms.length):0;
+  document.getElementById("sn-total").textContent=firms.length;
+  document.getElementById("sn-high").textContent=high;
+  document.getElementById("sn-sf").textContent=sf;
+  document.getElementById("sn-avg").textContent=avg;
+}
+
+function render(){
+  const area=document.getElementById("res-area");
+  if(!firms.length){
+    area.innerHTML=scanning
+      ?`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-ttl">Searching...</div><div class="empty-sub">Finding real firms and succession signals on the web.</div></div>`
+      :`<div class="empty"><div class="empty-icon">🎯</div><div class="empty-ttl">Succession Sourcing</div><div class="empty-sub">Searches for CPA and tax firms whose owners may want a planned exit — retirement, no successor, or winding down.</div></div>`;
+    return;
+  }
+  const sorted=[...firms].sort((a,b)=>(b.score||0)-(a.score||0));
+  area.innerHTML=`<div class="res-hdr"><div class="res-lbl">${sorted.length} Target${sorted.length!==1?"s":""}<span class="live-tag">✓ WEB SEARCHED</span></div></div>`
+    +sorted.map((f,i)=>card(f,i)).join("");
+}
+
+function card(f,idx){
+  const chips=(f.signalChips||[]).map(c=>`<span class="chip c${(c.type||"gray")[0]}">${c.label}</span>`).join("");
+  const score=f.score||0;
+  const col=score>=80?"#2ECC71":score>=60?"#F1C40F":"#3498DB";
+  const C=2*Math.PI*20,off=C-(score/100)*C;
+  const det=a=>(a||["No data"]).map(d=>`<div class="det-item">${d}</div>`).join("");
+  const opts=STAGES.map(s=>`<option ${(stages[f.name]||"Not Contacted")===s?"selected":""}>${s}</option>`).join("");
+  return `<div class="card new" id="c-${idx}" onclick="expand(${idx})" style="animation-delay:${idx*.04}s">
+    <div class="card-top">
+      <div>
+        <div class="card-name">${f.name}</div>
+        <div class="card-meta">${f.city||""} · ${f.size==="solo"?"Solo":("Small · "+(f.employees||"?")+" staff")}${f.yearsInBusiness?" · "+f.yearsInBusiness+" yrs":""}</div>
+        <div class="chips">${chips}</div>
+      </div>
+      <div class="score-col">
+        <div class="ring-wrap"><svg viewBox="0 0 52 52"><circle class="ring-track" cx="26" cy="26" r="20"/><circle class="ring-fill" cx="26" cy="26" r="20" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div class="ring-num" style="color:${col}">${score}</div></div>
+        <button class="act-btn" onclick="openLetter(event,${idx})">Letter</button>
+        <select class="stage-sel" onclick="event.stopPropagation()" onchange="setStage('${f.name.replace(/'/g,"\\'")}',this.value)">${opts}</select>
+      </div>
+    </div>
+    <div class="card-detail">
+      <div class="det-grid">
+        <div><div class="det-label">Succession Signals</div><div class="det-items">${det(f.signals&&f.signals.succession)}</div></div>
+        <div><div class="det-label">Firm Profile</div><div class="det-items">${det(f.signals&&f.signals.profile)}</div></div>
+      </div>
+      <div><div class="det-label">Why It Fits</div><div class="det-items">${det(f.signals&&f.signals.opportunity)}</div></div>
+      ${f.sourceUrl?`<a href="${f.sourceUrl}" target="_blank" class="src-link">↗ Source</a>`:""}
+      <div class="ai-box" id="ai-${idx}"><div class="ai-label">⚡ AI Insight</div><div class="ai-text" id="ait-${idx}"><span style="font-style:normal;font-family:var(--mono);font-size:.6rem;color:var(--muted);"><span class="dots"><span></span><span></span><span></span></span> Click to load</span></div></div>
+    </div>
+  </div>`;
+}
+
+async function expand(idx){
+  const card=document.getElementById("c-"+idx);
+  const was=card.classList.contains("expanded");
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("expanded"));
+  if(was)return;
+  card.classList.add("expanded");
+  const f=[...firms].sort((a,b)=>(b.score||0)-(a.score||0))[idx];
+  if(!f)return;
+  const el=document.getElementById("ait-"+idx);
+  el.innerHTML=`<span style="font-style:normal;font-family:var(--mono);font-size:.6rem;color:var(--muted);"><span class="dots"><span></span><span></span><span></span></span> Analyzing...</span>`;
+  try{
+    const d=await callClaude(`You advise Danielle Michel, CPA, founder of Oro Tax Advisors (Charleston SC). She acquires small CPA/tax firms through seller-financed succession deals — she takes over, keeps clients and staff, honors the firm's legacy, pays the owner over 5 years from book revenue.
+
+Firm: ${f.name} in ${f.city}
+Owner: ${f.ownerName||"unknown"}, est. age ${f.ownerAge||"?"}
+Fit score: ${f.score}/100
+Why it fits: ${f.pitchAngle||""}
+Signals: ${JSON.stringify((f.signals&&f.signals.succession)||[])}
+
+In 2-3 sentences: why this is a good succession-conversation target and Danielle's best first move. Direct, tactical, respectful.`,false,600);
+    el.textContent=extractText(d)||"Analysis unavailable.";el.style.fontStyle="italic";
+  }catch(e){el.textContent="Could not load.";el.style.fontStyle="normal";}
+}
+
+// ── LETTER ──────────────────────────────────────────────
+async function openLetter(e,idx){
+  e.stopPropagation();
+  const f=[...firms].sort((a,b)=>(b.score||0)-(a.score||0))[idx];
+  if(!f)return;
+  document.getElementById("modal").classList.add("open");
+  const body=document.getElementById("modal-body");
+  body.innerHTML=`<span style="font-family:var(--mono);font-size:.66rem;color:var(--muted);"><span class="dots"><span></span><span></span><span></span></span> Drafting letter...</span>`;
+  letterText="";
+  try{
+    const d=await callClaude(`Write an outreach letter from Danielle Michel, CPA, founder of Oro Tax Advisors (Charleston, SC), to ${f.ownerName||"the owner"} of ${f.name} in ${f.city}.
+
+Context: ${f.yearsInBusiness?f.yearsInBusiness+" years in business, ":""}${f.size==="solo"?"solo practitioner":(f.employees||"small")+" staff"}. This is a succession/retirement outreach — the owner may be thinking about winding down or finding a successor. ${f.pitchAngle||""}
+
+Danielle's offer: a seller-financed succession. She takes over the firm, keeps the clients and staff, honors the firm's name and legacy, and pays the owner over 5 years from the revenue the book generates. No broker, no bank.
+
+Write a warm, peer-to-peer (CPA to CPA) letter that:
+- Opens with a specific, respectful observation about their firm's longevity/reputation
+- Names succession/legacy directly — this is about who carries the work forward
+- Explains seller finance in plain terms as a dignified, low-stress path
+- Ends with a no-pressure ask: a 20-minute call, no obligation
+- Is 260-300 words
+
+Start "Dear ${f.ownerName||"Colleague"}," and end with: Danielle Michel, CPA | Founder, Oro Tax Advisors | danielle@orotaxadvisors.com. No brackets or placeholders. Complete letter only.`,false,1000);
+    letterText=extractText(d)||"Generation failed.";
+    body.textContent=letterText;
+  }catch(err){body.textContent="Failed to generate letter: "+String(err.message||err);}
+}
+function closeModal(){document.getElementById("modal").classList.remove("open");}
+function copyLetter(){if(!letterText)return;navigator.clipboard.writeText(letterText).then(()=>{const b=document.querySelector(".btn-copy");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Letter",1600);});}
+
+// ── STAGE + EXPORT ──────────────────────────────────────
+function setStage(name,val){stages[name]=val;}
+function downloadCSV(){
+  if(!firms.length){toast("Nothing to export yet","red");return;}
+  const esc=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const header=["Firm Name","Owner","City","Market","Size","Employees","Years","Fit Score","Seller Finance Fit","Succession Signals","Firm Profile","Why It Fits","Pitch Angle","Phone","Website","Source URL","Stage","Notes"];
+  const rows=firms.map(f=>[
+    f.name,f.ownerName||"",f.city||"",f.market==="charleston"?"Charleston, SC":"Jacksonville, FL",
+    f.size==="solo"?"Solo":"Small",f.employees||"",f.yearsInBusiness||"",f.score||"",f.sfLikely?"Yes":"No",
+    (f.signals&&f.signals.succession||[]).join(" | "),(f.signals&&f.signals.profile||[]).join(" | "),
+    (f.signals&&f.signals.opportunity||[]).join(" | "),f.pitchAngle||"",f.phone||"",f.website||"",f.sourceUrl||"",
+    stages[f.name]||"Not Contacted",""
+  ].map(esc).join(","));
+  const csv=[header.map(esc).join(","),...rows].join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="taxradar-pipeline-"+new Date().toISOString().split("T")[0]+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  toast(firms.length+" firms exported to CSV","green");
+}
+</script>
+</body>
+</html>

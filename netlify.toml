@@ -1,0 +1,10 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# Makes the frontend's call to /api/claude reach the Netlify function
+# at /.netlify/functions/claude without changing any frontend code.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
